@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>獨角仙危機大作戰</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f8ee;--card:#fff;--tx:#1f2a1a;--mu:#5b6b52;--ac:#3f7d3a;--bd:#cfdcc3;--bad:#c0392b;--hole:#e6efd9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#172013;--card:#222d1d;--tx:#eaf2e3;--mu:#a4b59a;--ac:#7fc279;--bd:#3a4b33;--bad:#ff7a6b;--hole:#2e3d27}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#172013;--card:#222d1d;--tx:#eaf2e3;--mu:#a4b59a;--ac:#7fc279;--bd:#3a4b33;--bad:#ff7a6b;--hole:#2e3d27}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+main{max-width:680px;margin:0 auto;padding:16px}
+h1,h2{margin:.2em 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
+.mu{color:var(--mu);font-size:.9rem}
+button{font:inherit;cursor:pointer;border:1px solid var(--ac);background:var(--card);color:var(--tx);border-radius:10px;padding:10px 14px;width:100%;text-align:left;margin:6px 0}
+button:hover,button.on{background:var(--ac);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:disabled:hover{background:var(--card);color:var(--tx)}
+button.go{background:var(--ac);color:#fff;text-align:center;font-weight:700}
+button.sk{width:auto;padding:2px 8px;font-size:.8rem;float:right;margin:0}
+input,textarea{font:inherit;width:100%;padding:8px;margin:4px 0;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.m{font-size:.9rem}
+.bar{height:12px;background:var(--bd);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);transition:width .2s}
+.bar i.low{background:var(--bad)}
+.fb{border-left:4px solid var(--ac);padding-left:10px;margin:10px 0}
+.t{font-size:1.4rem;font-weight:700;text-align:center}
+.big{font-size:3rem;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid button,.row button,.row3 button{text-align:center;font-size:1.6rem;height:70px;background:var(--hole);color:var(--tx)}
+.grid button.on,.row button.on,.row3 button.on{background:var(--ac);color:#fff}
+.row,.row3{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.row3{grid-template-columns:repeat(3,1fr)}
+.row button,.row3 button{font-size:1rem;height:auto;min-height:48px}
+.hb{height:130px!important;touch-action:none;user-select:none;-webkit-user-select:none;font-size:1.1rem!important}
+.say{background:var(--hole);border-radius:12px;padding:10px 14px}
+.lb{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;font-size:.8rem;width:100%}
+td,th{border-bottom:1px solid var(--bd);padding:4px 6px;text-align:left;white-space:nowrap}
+td button{width:auto;display:inline-block;padding:1px 6px;margin:0 2px;font-size:.8rem}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.stu{background:var(--hole);border-radius:12px;padding:10px;font-size:.88rem}
+.stu .nm{font-size:1.05rem;font-weight:700}
+.stu button{width:auto;display:inline-block;padding:1px 7px;font-size:.85rem;margin:2px 2px 0 0}
+.mb{display:flex;align-items:center;gap:6px;margin:2px 0}.mb span{width:44px}.mb em{flex:1;height:8px;background:var(--bd);border-radius:4px;overflow:hidden}.mb i{display:block;height:100%;background:var(--ac)}
+.fl{color:#b26a00;font-weight:700}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var M={h:"🏡 棲地",f:"🍯 食物",q:"🤫 安寧",p:"🪲 族群"};
+var TEAMS=[{n:"🚓 獨角仙警察局",s:"q",d:"專長：安寧受到的傷害 −1"},{n:"🏖️ 獨角仙度假村",s:"h",d:"專長：棲地受到的傷害 −1"},{n:"🍽️ 獨角仙餐廳",s:"f",d:"專長：食物受到的傷害 −1"}];
+var CL=[["🍯","樹幹上的樹液口","成蟲最愛的餐桌，需要乾淨、不被搶走。"],["🍂","樹根旁的落葉","落葉腐爛成腐植土，是幼蟲的家與食物。"],["🌙","傍晚的蟲鳴","獨角仙多在傍晚到夜間活動。"],["👣","雜亂的腳印","人太多、太吵會驚嚇牠們。"]];
+var SO=[["🍌 熟透的香蕉（少量）",1,"能補充營養，但不能剩太多。"],["🧪 殺蟲劑",0,"會連獨角仙一起傷害。"],["🍂 落葉腐植土",1,"幼蟲的家。"],["🧱 水泥地",0,"封住幼蟲的家。"],["☂️ 樹幹遮雨板",1,"保住樹液不被雨沖淡。"],["🔊 大聲音樂",0,"會驚嚇牠們。"]];
+var IT=[["🐝","虎頭蜂",1,"會搶走樹液，還可能攻擊。"],["🐜","大量螞蟻",1,"爬滿樹液口，搶食又騷擾。"],["🧪","殺蟲劑",1,"會連獨角仙一起傷害。"],["🔊","大音量噪音",1,"會驚嚇牠們。"],["🦟","蚊子",0,"對獨角仙影響不大（但會咬人）。"],["🍌","少量熟香蕉",0,"能補充營養。"],["🍂","落葉腐植土",0,"是幼蟲的家。"],["🦋","蝴蝶",0,"只喝一點樹液，不會傷害牠。"]];
+var NPC=[{x:"用好玩的方式解釋：「牠們晚上才出來玩，我們在這裡看就好～」",d:{p:1,q:1},fb:"溫和說明，小米懂了。"},{x:"大聲說：「不行！不可以！」",d:{q:-1},fb:"小米嚇到了。有理由的說明比命令更有效。"},{x:"說：「好啊，抓一隻回去吧。」",d:{p:-2,h:-1},fb:"離開棲地的獨角仙很難存活。"},{x:"邀請她當「小小觀察員」，教她用觀察記錄卡",d:{p:2,q:1},fb:"把好奇心變成保育力量，小米超開心！"}];
+var CH={
+c1:{t:"📢 施工噪音",s:"校園突然要整修，機具整天轟隆作響！",hint:"獨角仙在傍晚到夜間活動，能不能和施工錯開？",b:{q:-3},o:[
+{x:"協調施工時間避開傍晚，並在光臘樹旁設隔音圍籬",d:{q:2},fb:"溝通加隔音，兼顧施工與保育。"},
+{x:"把獨角仙抓到教室飼養",d:{q:1,p:-2,h:-1},fb:"離開棲地，獨角仙反而容易生病。"},
+{x:"不處理，等施工結束",d:{},fb:"等待期間牠們持續受到驚嚇。"},
+{x:"在樹旁種盆栽、堆吸音海綿",d:{q:1,h:1},fb:"有一點幫助，但擋不住轟隆聲，還是要溝通。"}]},
+c2:{t:"🌧️ 梅雨連連",s:"連下一週的雨，樹液被沖淡，土壤太濕。",hint:"怎麼保住樹液傷口？土太濕會怎樣？",b:{f:-2,h:-1},o:[
+{x:"在樹幹傷口上方搭簡易遮雨板",d:{f:2},fb:"遮雨板保住了樹液，又不改變樹木。"},
+{x:"大量灑糖水到樹上",d:{f:1,h:-1},fb:"糖水引來螞蟻，土壤也更濕。"},
+{x:"什麼都不做",d:{},fb:"樹液持續流失。"},
+{x:"在樹下鋪落葉吸水、保持土壤透氣",d:{h:1,f:1},fb:"落葉能吸水，但樹液還是需要保護。"}]},
+boss:{t:"🍂 腐植土大消失",s:"清潔人員把樹下的落葉和腐植土掃得乾乾淨淨，幼蟲快沒有家了！",hint:"幼蟲住在哪裡？要找誰溝通？每位組員都要提出一個想法。",b:{h:-4},o:[
+{x:"和清潔人員溝通，保留落葉腐植土區並立牌",d:{h:4},fb:"腐植土是幼蟲的家，保留它就保留了下一代。"},
+{x:"鋪上新的泥土就好",d:{h:1},fb:"新土沒有落葉和微生物，效果有限。"},
+{x:"鋪水泥讓環境更整齊",d:{h:-2},fb:"水泥封住了幼蟲的家。"},
+{x:"請老師協助，把腐植土移到小圍欄做「幼蟲育嬰室」",d:{h:3,q:1},fb:"集中保護很有效，但要記得告訴大家這裡不能踩。"}]}};
+var FD=[
+{q:"🌳 光臘樹夠大嗎？樹液夠多嗎？",o:[["夠大，樹液很多","維持設計，定期觀察樹液是否被搶。"],["樹小，樹液不多","縮小餐廳規模，增加輔助食物站，不只依賴一棵樹。"],["找不到樹液口","先確認季節與樹種，改成觀察紀錄站。"]]},
+{q:"🏫 會不會影響同學上課或下課活動？",o:[["不會，離教室很遠","設觀察線與解說牌即可。"],["會，下課人很多","限定人數輪流觀察，並提醒輕聲細語。"],["會，離教室很近","把活動改到較遠的觀察點。"]]},
+{q:"🍂 樹下有足夠的落葉腐植土空間嗎？",o:[["有，土是鬆軟的","圍起來保護並立牌。"],["太小，常被踩","加圍欄，用石頭標示範圍。"],["鋪了水泥或地磚","請學校旁邊留一塊土地，當替代棲地。"]]},
+{q:"⚠️ 現場安全嗎？（虎頭蜂、天氣、學生）",o:[["很安全","保持觀察，注意天氣。"],["看到虎頭蜂","暫停靠近，告知老師，絕不自行驅趕。"],["下雨積水","加遮雨板，避免大家擠在樹下。"]]}];
+var TR=[
+{n:"🦋 校園蝴蝶花園",x:"學校想把空地變成蝴蝶花園。",p:[["種蜜源植物","f"],["留一塊不修剪的草地","h"],["設觀察線與解說牌","q"],["不噴農藥並設通報箱","p"]],c:[
+{x:"園藝工人準備噴農藥除蟲！",need:"p",fix:["和工人溝通，改用人工除蟲並立警示牌","全部噴完再說","把蝴蝶抓進盆栽"]},
+{x:"大批學生衝進花園追蝴蝶！",need:"q",fix:["設觀察線、輪流參觀","禁止所有人進入","隨便大家抓"]}]},
+{n:"🐟 社區小河的魚",x:"社區想讓小河重新有魚和水鳥。",p:[["種岸邊水草與遮蔭","h"],["保留水生昆蟲，不亂餵食","f"],["設觀察平台，不下水","q"],["垃圾與污水通報機制","p"]],c:[
+{x:"大雨後，垃圾被沖進河裡！",need:"p",fix:["發動社區定期淨河並通報污染源","等雨停自然就乾淨","把垃圾推到下游"]},
+{x:"有人下水抓魚、踩水草！",need:"q",fix:["設圍欄與告示牌，宣導觀察不干擾","讓大家輪流抓","把魚全部移到水族箱"]}]},
+{n:"🐦 校園小鳥",x:"學校想讓更多小鳥來築巢。",p:[["設置鳥巢箱","h"],["種會結果的樹","f"],["規劃安靜區","q"],["玻璃貼防撞貼紙、防貓","p"]],c:[
+{x:"操場要施工，噪音很大！",need:"q",fix:["協調時段並設隔音圍籬","施工照常進行","把鳥趕走"]},
+{x:"小鳥一直撞上教室玻璃窗！",need:"p",fix:["貼防撞貼紙並拉上窗簾","把窗戶全部封起來","不用管它"]}]}];
+var BG=[["listen","👂","認真傾聽"],["idea","💡","提出好點子"],["calm","🧘","保持冷靜"],["mediate","🤝","幫忙調解"],["cheer","📣","鼓勵隊友"]];
+var SI=[["listen","👂 我有認真聽別人說話"],["express","💬 我有說出自己的想法"],["calm","🧘 生氣或著急時，我有讓自己冷靜"],["coop","🤝 我有幫忙大家一起完成"]];
+var STN=[
+{id:"clue",ls:1,core:1,k:"clue",n:"🔍 現場調查",d:"點線索，找出獨角仙需要什麼（約 3 分鐘）"},
+{id:"c1",ls:1,core:1,k:"choice",n:"📢 危機會議：施工噪音",d:"獨立思考＋秘密投票＋討論（約 8 分鐘）"},
+{id:"hold",ls:1,core:1,k:"hold",n:"💪 雙人任務：搬運腐植土",d:"3 關雙人挑戰（約 4 分鐘）"},
+{id:"pred",ls:1,core:1,k:"pred",n:"🐝 先猜再挑戰：樹液保衛戰",d:"先預測什麼對獨角仙不好，再實測（約 6 分鐘）"},
+{id:"boss",ls:1,core:1,k:"choice",n:"👹 魔王危機：腐植土大消失",d:"先完成 4 個環節才能挑戰（約 8 分鐘）",lock:4},
+{id:"sel1",ls:1,core:1,k:"sel",n:"🧭 SEL 回顧：我們合作得怎麼樣",d:"每人輪流點選（約 3 分鐘）"},
+{id:"sort",ls:1,k:"sort",n:"🧰 補給站挑戰",d:"選玩：判斷適合或不適合"},
+{id:"c2",ls:1,k:"choice",n:"🌧️ 危機會議：梅雨連連",d:"選玩：秘密投票＋討論"},
+{id:"lock",ls:1,k:"lock",n:"🔓 雙人任務：蟲洞保險箱",d:"選玩：只能用說的"},
+{id:"pat",ls:1,k:"pat",n:"🌙 夜間巡邏",d:"選玩：快速點擊"},
+{id:"npc",ls:1,k:"npc",n:"👧 小米來了",d:"選玩：怎麼說才會被聽進去"},
+{id:"field",ls:2,core:1,k:"field",n:"🧩 場域限制卡：修正模型",d:"模擬真實光臘樹下的 4 種狀況，修正方案（約 8 分鐘）"},
+{id:"tr1",ls:2,core:1,k:"tr",c:0,n:"🦋 遷移挑戰：校園蝴蝶花園",d:"三選一必玩（約 8 分鐘），其餘選玩"},
+{id:"tr2",ls:2,core:1,k:"tr",c:1,n:"🐟 遷移挑戰：社區小河的魚",d:"設計＋模擬測試＋修正"},
+{id:"tr3",ls:2,core:1,k:"tr",c:2,n:"🐦 遷移挑戰：校園小鳥",d:"設計＋模擬測試＋修正"},
+{id:"decl",ls:2,core:1,k:"decl",n:"📝 個人生態提案",d:"每人寫一份提案，給全班投票（約 6 分鐘）"},
+{id:"pvote",ls:2,core:1,k:"pvote",n:"🗳️ 生態提案票選",d:"看老師投影的提案牆，投給最喜歡的（約 6 分鐘）"},
+{id:"sel2",ls:2,core:1,k:"sel",n:"🧭 SEL 回顧：遷移與合作",d:"每人輪流點選（約 3 分鐘）"}];
+var app=document.getElementById("app"),G=null,tm,st,dn,L,cur,rt=0,iv,sel,fi,fx,found,si,sok,ph,pu,pt,php,puq,DB=null,US=null,pr=[],sm=0,sr={},tr,tp,tc,tsc,tlg,DV,rows=[],fsc=[],vt,hst,hc,lkR,lkAt,props=[],pvi=0,PC=["#e57373","#64b5f6","#81c784","#ffb74d"];
+function V(h){app.innerHTML=h}
+function E(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function sh(a){a=a.slice();for(var j=a.length-1,k,t;j>0;j--){k=Math.floor(Math.random()*(j+1));t=a[j];a[j]=a[k];a[k]=t}return a}
+function cl(v){return Math.max(0,Math.min(10,v))}
+function hid(s){var h=5381,j;for(j=0;j<s.length;j++)h=((h<<5)+h+s.charCodeAt(j))|0;return"t"+(h>>>0).toString(36)}
+function nm(o){return E(tm.m[(rt+o)%tm.m.length])}
+function load(){try{var g=JSON.parse(localStorage.getItem("beetle6"));if(g&&g.tm&&g.st&&g.done)return g}catch(e){}return null}
+function sv(){try{if(G)localStorage.setItem("beetle6",JSON.stringify(G))}catch(e){}}
+function bind(){tm=G.tm;st=G.st;dn=G.done;L=G.L}
+function score(){return(st.h+st.f+st.q)*4+st.p*8+st.star*5+st.pts}
+function ev(m,ty,k,v,t){var o={team:t||(tm&&tm.n)||"?",m:m,ty:ty,k:k,v:v,ls:cur?cur.ls:0,ts:Date.now()};if(G){G.ev.push(o);sv()}if(DB)try{DB.collection("sel").add(o).catch(function(){})}catch(e){}return o}
+function upd(){var o={team:tm.n,mem:tm.m.join("、"),plan:tm.plan,score:score(),n:Object.keys(dn).length,ts:Date.now()};try{var a=JSON.parse(localStorage.getItem("beetle_lb5")||"{}");a[tm.n]=o;localStorage.setItem("beetle_lb5",JSON.stringify(a))}catch(e){}if(DB)try{DB.doc("teams/"+hid(tm.n)).set(o).catch(function(){})}catch(e){}}
+function meters(){var h='<div class="meters">';for(var k in M){var v=st[k];h+='<div class="m">'+M[k]+' '+v+'/10<div class="bar"><i class="'+(v<=2?'low':'')+'" style="width:'+v*10+'%"></i></div></div>'}return h+'</div><div class="mu">⭐ 合作星星：'+st.star+'　🎯 小遊戲分：'+st.pts+'</div>'}
+function hud(){return'<button class="sk" onclick="hub()">🏠 回任務地圖</button><div class="mu">'+E(tm.n)+'｜'+cur.n+'</div>'+meters()}
+function ap(d,sp){var s="",k,v;for(k in d){v=d[k];if(sp&&v<0&&k===tm.s)v+=1;if(v){st[k]=cl(st[k]+v);s+=M[k]+" "+(v>0?"+":"")+v+"　"}}return s||"沒有變化"}
+function done(t,c,d,pts,k){st.pts+=pts||0;L.push({t:t,c:c,d:d+(pts?"　🎯 +"+pts:""),k:k||""})}
+function fin(){dn[cur.id]=1;sv();upd();hub()}
+function tchk(){if(US)US.isOwner().then(function(o){var e=document.getElementById("tb");if(o&&e)e.innerHTML='<button onclick="dash()">👩‍🏫 老師儀表板（SEL 觀察）</button>'}).catch(function(){})}
+function home(){clearInterval(iv);V('<h1>🪲 獨角仙危機大作戰</h1><div class="card"><p>大同國小的獨角仙正在減少！請先登錄你們的小隊（只需要一次）。</p><b>隊名</b><input id="tn" maxlength="12" placeholder="例如：閃電甲蟲隊"><b>組員姓名（至少 2 人）</b><input id="m0" maxlength="6" placeholder="組員 1"><input id="m1" maxlength="6" placeholder="組員 2"><input id="m2" maxlength="6" placeholder="組員 3（可空白）"><input id="m3" maxlength="6" placeholder="組員 4（可空白）"></div><h3>選擇你們的方案</h3>'+TEAMS.map(function(t,j){return'<button onclick="start('+j+')"><b>'+t.n+'</b><br><span class="mu">'+t.d+'</span></button>'}).join("")+'');}
+function start(j){var n=document.getElementById("tn").value.trim(),m=[];for(var k=0;k<4;k++){var v=document.getElementById("m"+k).value.trim();if(v)m.push(v)}
+if(!n||m.length<2){alert("請輸入隊名，並至少輸入 2 位組員姓名！");return}
+G={tm:{n:n,plan:TEAMS[j].n,s:TEAMS[j].s,m:m},st:{h:5,f:5,q:5,p:5,star:0,pts:0,rot:0},done:{},L:[],ev:[]};bind();sv();m.forEach(function(x){ev(x,"join","reg",1)});upd();hub()}
+function rst(){if(confirm("確定換組登錄？這台裝置的進度會清除（排行榜分數會保留）。")){try{localStorage.removeItem("beetle6")}catch(e){}G=null;home()}}
+function core(l){return l==1?["clue","c1","hold","pred","boss","sel1"].every(function(x){return dn[x]}):!!(dn.field&&(dn.tr1||dn.tr2||dn.tr3)&&dn.decl&&dn.pvote&&dn.sel2)}
+function hub(){clearInterval(iv);document.onkeydown=null;document.onkeyup=null;cur=null;var n1=STN.filter(function(s){return s.ls==1&&dn[s.id]}).length;
+var h='<div class="mu">'+E(tm.plan)+'「'+E(tm.n)+'」：'+E(tm.m.join("、"))+'</div>'+meters()+'<div class="card"><div class="t">目前總分 '+score()+' 分</div></div>';
+[1,2].forEach(function(l){h+='<h2>'+(l==1?'第一節：Model & Modeling（模擬與修正模型）':'第二節：Transfer（遷移應用）')+(core(l)?' ✅':'')+'</h2><p class="mu">★ 必玩的環節約 35 分鐘；完成後可自由選玩其他環節，賺更多分數。</p>';
+STN.forEach(function(s){if(s.ls!=l)return;var lk=s.lock&&n1<s.lock&&!dn[s.id];h+='<button '+(dn[s.id]||lk?'disabled ':'onclick="go(\''+s.id+'\')" ')+'>'+(dn[s.id]?'✅ ':lk?'🔒 ':'')+s.n+(s.core?' ★':'')+'<br><span class="mu">'+s.d+'</span></button>'})});
+V(h+'<button onclick="lbv()">🏆 我們的成績</button><button onclick="rst()">🔄 換一組登錄</button><button onclick="tgate()" style="opacity:.55;font-size:.85rem">👩‍🏫 老師入口</button>');}
+function go(id){var s=STN.filter(function(x){return x.id==id})[0];if(dn[id])return;cur=s;rt=st.rot++;sel=false;sv();var k=s.k;
+if(k=="clue"){found=[];clues()}else if(k=="choice")choice(CH[id]);else if(k=="sort"){si=0;sok=0;sort()}else if(k=="npc")npcs();else if(k=="pat")patst();else if(k=="pred"){pr=IT.map(function(){return 0});prv()}else if(k=="hold")hold();else if(k=="lock")lock();else if(k=="sel"){sm=0;sr={};selw()}else if(k=="field"){fi=0;fx=[];fsc=FD.map(function(f){return Math.floor(Math.random()*f.o.length)});ff()}else if(k=="tr")trs(s.c);else if(k=="decl"){sm=0;declw()}else pvote()}
+/* ---- 現場調查：每條線索由不同組員說明 ---- */
+function clues(){var n=tm.m.length,h='<div class="card"><h2>🔍 現場調查</h2><p>點一個線索，由指定的組員<b>用自己的話</b>說明它對獨角仙的意義，其他人補充後再點下一個。</p><div class="grid">';
+CL.forEach(function(c,j){h+='<button onclick="clue('+j+')">'+(found.indexOf(j)>=0?"✅":c[0])+'</button>'});h+='</div>';
+found.forEach(function(j,k){h+='<p class="fb"><b>'+CL[j][1]+'</b>：'+CL[j][2]+'<br><span class="mu">🗣️ 說明的人：'+E(tm.m[(rt+k)%n])+'</span></p>'});
+if(found.length==4)h+='<p>🎉 調查完成！族群 +1</p><button class="go" onclick="st.p=cl(st.p+1);done(\'現場調查\',\'找出 4 個線索\',\'族群 +1\',4,\'game\');fin()">完成 →</button>';
+V(hud()+h+'</div>')}
+function clue(j){if(found.indexOf(j)<0){ev(tm.m[(rt+found.length)%tm.m.length],"role","線索說明",1);found.push(j)}clues()}
+/* ---- 秘密投票引擎：每人投票→公布→討論→共識 ---- */
+function vote(o){vt=o;vt.w=0;vt.v=[];vt.ord=sh(o.opts.map(function(_,j){return j}));vw()}
+function vw(){var n=tm.m.length;V(hud()+'<div class="card"><h2>'+vt.title+'</h2>'+vt.body+'<p>🗳️ 輪到 <b>'+E(tm.m[vt.w])+'</b> 秘密投票（'+(vt.w+1)+' / '+n+'）<br><span class="mu">其他人請轉頭，不要偷看，也不要說話影響別人。</span></p>'+vt.ord.map(function(j,k){return'<button onclick="vcast('+j+')">'+"ABCD".charAt(k)+'. '+vt.opts[j]+'</button>'}).join("")+'</div>')}
+function vcast(j){vt.v.push(j);ev(tm.m[vt.w],"vote",cur.id,j);vt.w++;if(vt.w<tm.m.length)V('<div class="card"><h2>✅ 已投票</h2><p>請把平板傳給 <b>'+E(tm.m[vt.w])+'</b></p><button class="go" onclick="vw()">我是 '+E(tm.m[vt.w])+'，開始投票</button></div>');else vr()}
+function vr(){var h="",same=vt.v.every(function(x){return x==vt.v[0]});vt.ord.forEach(function(j,k){var who=[];vt.v.forEach(function(x,w){if(x==j)who.push(E(tm.m[w]))});h+='<p class="fb"><b>'+"ABCD".charAt(k)+'. '+E(vt.opts[j])+'</b><br>'+(who.length?'👥 '+who.join("、"):'<span class="mu">沒有人選</span>')+'</p>'});
+V(hud()+'<div class="card"><h2>📊 投票結果公布</h2>'+h+'<p>'+(same?'🎉 大家想法一樣！說說你們的理由是不是也一樣？':'🤔 想法不一樣，太棒了！請每個人輪流說「我為什麼選這個」，也要認真聽別人說。')+'</p><div class="t" id="tm">⏱ 2:00</div><button class="go" onclick="timer()">開始 2 分鐘討論</button><button class="go" onclick="vt.cb()">討論完了，做最後決定 →</button></div>')}
+function vfinal(){V(hud()+'<div class="card"><h2>🤝 小組共識</h2><p>討論後，全組一起選出最後的決定：</p>'+vt.ord.map(function(j,k){return'<button onclick="vt.pk('+j+')">'+"ABCD".charAt(k)+'. '+E(vt.opts[j])+'</button>'}).join("")+'<div id="o"></div></div>')}
+function timer(){clearInterval(iv);var s=120;iv=setInterval(function(){s--;var e=document.getElementById("tm");if(!e){clearInterval(iv);return}e.textContent=s>0?"⏱ "+Math.floor(s/60)+":"+("0"+s%60).slice(-2):"⏰ 時間到！";if(s<=0)clearInterval(iv)},1000)}
+function coop(){if(confirm("每一位組員都說出理由、也聽完別人的意見了嗎？\n按「確定」得 1 顆合作星星，族群 +1")){st.star++;st.p=cl(st.p+1);return"🤝 合作加分：族群 +1"}return""}
+function choice(sc){var b="",k,n=tm.m.length;for(k in sc.b)b+=M[k]+" "+sc.b[k]+"　";ev(tm.m[rt%n],"role","主持人",1);ev(tm.m[(rt+1)%n],"role","記錄員",1);
+V(hud()+'<div class="card"><h2>'+sc.t+'</h2><p>'+sc.s+'</p><p class="mu">基本影響：'+b+'<br>💡 '+sc.hint+'<br>🎤 主持人：'+nm(0)+'　📝 記錄員：'+nm(1)+'</p><div class="t" id="tm">⏱ 2:00</div><button class="go" onclick="timer()">① 開始 2 分鐘獨立思考</button><button class="go" onclick="vstart()">② 想好了，開始秘密投票 →</button></div>')}
+function vstart(){clearInterval(iv);var sc=CH[cur.id];vote({title:sc.t,body:'<p>'+sc.s+'</p>',opts:sc.o.map(function(x){return x.x}),cb:vfinal,pk:pick})}
+function pick(j){if(sel)return;sel=true;var sc=CH[cur.id],x=sc.o[j],a=ap(sc.b,1),b=ap(x.d,0);done(sc.t,x.x,a+b,0,"crisis");
+document.getElementById("o").innerHTML='<div class="fb"><b>你們選了：</b>'+x.x+'<br>'+x.fb+'</div><p>基本影響：'+a+'<br>對策效果：'+b+'<br>'+coop()+'</p><p class="mu">📝 記錄員把理由寫進學習單。</p><button class="go" onclick="fin()">完成 →</button>'}
+function npcs(){ev(tm.m[rt%tm.m.length],"role","回答者",1);vote({title:"👧 小米來了",body:'<div class="big">👧</div><p><b>「哥哥姊姊，我好喜歡獨角仙！我可以抓一隻回家養嗎？」</b></p><p class="mu">想一想：怎麼說，小米才會聽、才不難過？</p>',opts:NPC.map(function(o){return o.x}),cb:vfinal,pk:npc})}
+function npc(j){if(sel)return;sel=true;var o=NPC[j],r=ap(o.d,0);done("小米的請求",o.x,r,0,"crisis");document.getElementById("o").innerHTML='<div class="fb">'+o.fb+'</div><p>'+r+'</p><p class="mu">💬 你在不同情緒下，會用哪種說法？</p><button class="go" onclick="fin()">完成 →</button>'}
+/* ---- 補給站：輪流回答 ---- */
+function sort(){var o=SO[si],w=tm.m[(rt+si)%tm.m.length];V(hud()+'<div class="card"><h2>🧰 補給站挑戰</h2><p>樹下要設補給站，這樣東西適合放進去嗎？（'+(si+1)+' / '+SO.length+'）</p><p>👉 這題由 <b>'+E(w)+'</b> 回答（其他人先不要提示！）</p><div class="big">'+o[0].split(" ")[0]+'</div><p class="t">'+o[0].split(" ")[1]+'</p><div class="row"><button onclick="sk(1)">👍 適合</button><button onclick="sk(0)">👎 不適合</button></div><div id="r"></div></div>')}
+function sk(v){var o=SO[si],ok=v==o[1];if(ok)sok++;ev(tm.m[(rt+si)%tm.m.length],"quiz",o[0],ok?1:0);document.getElementById("r").innerHTML='<p class="fb">'+(ok?"✅ 答對了！":"❌ 再想想：")+o[2]+'</p><p class="mu">現在其他人可以補充你的想法。</p><button class="go" onclick="sn()">'+(si<SO.length-1?"下一題 →":"完成")+'</button>';document.querySelector(".row").style.display="none"}
+function sn(){si++;if(si<SO.length)sort();else{var d=sok>=5?{f:2,h:1}:sok>=3?{f:1}:{};var r=ap(d,0);done("補給站挑戰","答對 "+sok+" / "+SO.length,r,sok*2,"game");V(hud()+'<div class="card"><h2>補給站完成！</h2><p>答對 '+sok+' / '+SO.length+' 題<br>'+r+'　🎯 +'+sok*2+'</p><button class="go" onclick="fin()">完成 →</button></div>')}}
+/* ---- 全員點擊遊戲：每人負責自己顏色的格子 ---- */
+function pat(c,cb){var n=tm.m.length,cs="",j;ph=0;pu=0;pt=0;php=tm.m.map(function(){return 0});puq=tm.m.map(function(){return 0});
+for(j=0;j<9;j++)cs+='<button id="c'+j+'" style="border:4px solid '+PC[j%n]+'" onclick="hit('+j+')"></button>';
+V(hud()+'<div class="card"><h2>'+c.ch+'</h2><p>'+c.x+'</p><p class="mu">🎮 全員一起玩！每個人只負責自己顏色框的格子，大家同時點。</p><p>'+tm.m.map(function(m,k){return'<span style="color:'+PC[k]+'">■ '+E(m)+'</span>'}).join("　")+'</p><div class="t" id="pt">⏱ 24</div><div class="grid">'+cs+'</div><p class="mu" id="ps">開始！</p></div>');
+iv=setInterval(function(){pt++;var b=document.querySelectorAll(".grid button"),x;for(x=0;x<9;x++){b[x].textContent="";b[x].dataset.k=""}
+if(pt>32){clearInterval(iv);tm.m.forEach(function(m,k){ev(m,"game",cur.id,php[k]+"/"+puq[k])});cb(ph,pu);return}
+sh([0,1,2,3,4,5,6,7,8]).slice(0,n>=3?3:2).forEach(function(k){var g=Math.random()<c.gp,pool=g?c.good:c.bad;b[k].textContent=pool[Math.floor(Math.random()*pool.length)];b[k].dataset.k=g?"g":"b"});
+document.getElementById("pt").textContent="⏱ "+Math.max(0,24-Math.floor(pt*.75))},750)}
+function hit(j){var b=document.getElementById("c"+j),k=b.dataset.k,p=j%tm.m.length;if(!k)return;if(k=="b"){ph++;php[p]++}else{pu++;puq[p]++}b.textContent="";b.dataset.k="";document.getElementById("ps").textContent="全隊已清除 "+ph+"｜誤點 "+pu}
+function pst(){return'<p>'+tm.m.map(function(m,k){return'<span style="color:'+PC[k]+'">■</span> '+E(m)+'：清除 '+php[k]+'、誤點 '+puq[k]}).join("<br>")+'</p>'}
+function patst(){pat({ch:"🌙 夜間巡邏",x:"天黑了！點掉冒出來的干擾（👟🔦📱📢），別點到 🪲！",bad:["👟","🔦","📱","📢"],good:["🪲"],gp:.2},function(h,u){var d={q:h>=16?2:h>=8?1:-1};if(u)d.p=-Math.ceil(u/2);var r=ap(d,0),p=Math.round(h/2);done("夜間巡邏","全隊清除 "+h+"，誤點 "+u,r,p,"game");V(hud()+'<div class="card"><h2>時間到！</h2><p>全隊清除 '+h+'，誤點獨角仙 '+u+' 次<br>'+r+'　🎯 +'+p+'</p>'+pst()+'<button class="go" onclick="fin()">完成 →</button></div>')})}
+/* ---- 先猜再挑戰 ---- */
+function prv(){V(hud()+'<div class="card"><h2>🧠 第一步：先猜！</h2><p>下面哪些東西「對獨角仙不好」？小組討論後，點選你們認為不好的（再點一次取消）。</p><p class="mu">🗣️ 每個人都要說出自己的理由，才算討論完。猜的結果會影響下一步的實測！</p><div class="grid">'+IT.map(function(t,j){return'<button class="'+(pr[j]?'on':'')+'" onclick="prt('+j+')">'+t[0]+'<br><span style="font-size:.8rem">'+t[1]+'</span></button>'}).join("")+'</div><button class="go" onclick="prgo()">🔒 猜好了，開始實測！</button></div>')}
+function prt(j){pr[j]=pr[j]?0:1;prv()}
+function prgo(){pat({ch:"🐝 第二步：樹液保衛戰",x:"趕走對獨角仙不好的東西！碰到沒問題的東西會被扣分。（用實測檢驗你們的猜測）",bad:IT.filter(function(t){return t[2]}).map(function(t){return t[0]}),good:IT.filter(function(t){return!t[2]}).map(function(t){return t[0]}).concat(["🪲"]),gp:.35},prend)}
+function prend(h,u){var c=0,rw="";IT.forEach(function(t,j){var ok=(pr[j]?1:0)==t[2];if(ok)c++;rw+='<p class="fb">'+(ok?"✅":"❌")+' '+t[0]+' '+t[1]+'：'+(t[2]?"對牠不好":"沒問題")+'。'+t[3]+(ok?"":"（你們猜："+(pr[j]?"不好":"沒問題")+"）")+'</p>'});
+var d={f:h>=16?2:h>=8?1:-1};if(u)d.p=-Math.ceil(u/2);var r=ap(d,0),pts=c*2+Math.round(h/2);done("樹液保衛戰","預測對 "+c+"/8，清除 "+h+"，誤點 "+u,r,pts,"game");
+V(hud()+'<div class="card"><h2>📊 預測 vs. 實測</h2><p>預測對 <b>'+c+' / 8</b>｜全隊清除 '+h+'｜誤點 '+u+'<br>'+r+'　🎯 +'+pts+'</p>'+pst()+rw+'<p class="mu">想一想：哪一個和你們原本想的不一樣？為什麼？</p><button class="go" onclick="fin()">完成 →</button></div>')}
+/* ---- 雙人任務 ---- */
+function w2(el,f,u){el.addEventListener("pointerdown",function(e){e.preventDefault();f(1);if(u)u()});["pointerup","pointerleave","pointercancel"].forEach(function(e){el.addEventListener(e,function(){f(0);if(u)u()})});el.oncontextmenu=function(){return false}}
+function hold(){ev(tm.m[rt%tm.m.length],"role","雙人任務",1);ev(tm.m[(rt+1)%tm.m.length],"role","雙人任務",1);hst=1;holdp()}
+function holdp(){clearInterval(iv);var a=0,b=0,pg=0,need=hst==3?60:40,T=["","同時按住各自的按鈕","輪流點擊：A、B、A、B…","同時按住（這次更久）"][hst],h='<div class="card"><h2>💪 搬運腐植土・第 '+hst+' / 3 關</h2><p><b>'+T+'</b></p><p class="mu">'+nm(0)+'（A）和 '+nm(1)+'（B）。電腦：A 滑鼠、B 空白鍵。</p><div class="bar"><i id="hp" style="width:0"></i></div><p class="t" id="hs"></p>';
+if(hst==2){hc=0;V(hud()+h+'<div class="row"><button class="hb" onclick="tapx(0)">🧑 '+nm(0)+'<br>點</button><button class="hb" onclick="tapx(1)">🧒 '+nm(1)+'<br>點</button></div></div>');document.getElementById("hs").textContent="輪到 A 先點！";return}
+V(hud()+h+'<div class="row"><button class="hb" id="ha">🧑 '+nm(0)+'<br>按住</button><button class="hb" id="hbb">🧒 '+nm(1)+'<br>按住</button></div></div>');
+w2(document.getElementById("ha"),function(v){a=v});w2(document.getElementById("hbb"),function(v){b=v});
+document.onkeydown=function(e){if(e.code=="Space"){b=1;e.preventDefault()}};document.onkeyup=function(e){if(e.code=="Space")b=0};
+iv=setInterval(function(){if(a&&b)pg++;else pg=Math.max(0,pg-1);var p=document.getElementById("hp");if(!p){clearInterval(iv);return}p.style.width=Math.min(100,pg/need*100)+"%";document.getElementById("hs").textContent=a&&b?"💪 一起用力！":a||b?"⚠️ 還差一個人！":"等你們兩個一起按住";
+if(pg>=need){clearInterval(iv);hnext()}},100)}
+function tapx(k){if(k==hc%2)hc++;else hc=Math.max(0,hc-2);document.getElementById("hp").style.width=Math.min(100,hc/12*100)+"%";document.getElementById("hs").textContent=hc>=12?"":hc%2?"輪到 B！":"輪到 A！";if(hc>=12)hnext()}
+function hnext(){hst++;if(hst>3){var r=ap({h:2,p:1},0);done("搬運腐植土","3 關全部完成",r,15,"coop");V(hud()+'<div class="card"><div class="big">🎉</div><h2>搬運成功！</h2><p>'+r+'　🎯 +15</p><p class="mu">問問彼此：怎麼知道什麼時候一起用力？輪流點的時候怎麼配合？</p><button class="go" onclick="fin()">完成 →</button></div>')}
+else V(hud()+'<div class="card"><div class="big">✅</div><h2>第 '+(hst-1)+' 關過關！</h2><button class="go" onclick="holdp()">下一關 →</button></div>')}
+function lock(){ev(tm.m[rt%tm.m.length],"role","雙人任務",1);ev(tm.m[(rt+1)%tm.m.length],"role","雙人任務",1);lkR=0;lkAt=0;lockr()}
+function lockr(){var sy=["🍯","🍂","🌙","👣","🍌","🌳"],len=lkR?6:4,hf=len/2,c=[],j,en=[],a=0,b=0,sw=lkR?1:0;for(j=0;j<len;j++)c.push(Math.floor(Math.random()*6));
+V(hud()+'<div class="card"><h2>🔓 蟲洞保險箱・第 '+(lkR+1)+' / 2 關</h2><p>密碼有 '+len+' 個符號，拆成兩半：A 看前 '+hf+' 個、B 看後 '+hf+' 個。只能用「說」的，不能同時偷看！</p><p class="mu">🧑 A：'+nm(sw)+'　🧒 B：'+nm(1-sw)+'</p><div class="row"><button class="hb" id="la"></button><button class="hb" id="lb"></button></div><p class="t" id="en"></p><p class="mu" id="lm">依序點下面的符號</p><div class="grid">'+sy.map(function(s,k){return'<button onclick="lk('+k+')">'+s+'</button>'}).join("")+'</div></div>');
+var LA=document.getElementById("la"),LB=document.getElementById("lb"),q="";for(j=0;j<len;j++)q+="？ ";document.getElementById("en").textContent=q;
+function sw_(arr){return arr.map(function(x){return sy[x]}).join(" ")}
+function up(){var bad=a&&b;LA.innerHTML=bad?"❌ 不能同時偷看":a?sw_(c.slice(0,hf)):"👀 按住偷看<br>（A）";LB.innerHTML=bad?"❌ 不能同時偷看":b?sw_(c.slice(hf)):"👀 按住偷看<br>（B）"}
+w2(LA,function(v){a=v},up);w2(LB,function(v){b=v},up);up();
+window.lk=function(k){if(en.length>=len)return;en.push(k);document.getElementById("en").textContent=sw_(en);
+if(en.length==len){if(en.join()==c.join()){lkR++;if(lkR<2)V(hud()+'<div class="card"><div class="big">🔓</div><h2>第一關開啟！</h2><p class="mu">下一關密碼更長，A、B 的角色對調！</p><button class="go" onclick="lockr()">下一關 →</button></div>');
+else{var pts=Math.max(4,24-lkAt*3),r=ap({p:1,q:1},0);done("蟲洞保險箱","錯了 "+lkAt+" 次",r,pts,"coop");V(hud()+'<div class="card"><div class="big">🔓</div><h2>保險箱開啟！</h2><p>共錯 '+lkAt+' 次　'+r+'　🎯 +'+pts+'</p><p class="mu">問問彼此：怎麼描述才能讓對方聽懂？</p><button class="go" onclick="fin()">完成 →</button></div>')}}
+else{lkAt++;en=[];document.getElementById("lm").textContent="❌ 密碼錯誤，再溝通一次！（累計錯 "+lkAt+" 次）";document.getElementById("en").textContent=q}}}}
+/* ---- SEL 回顧：自評＋感謝卡 ---- */
+function selw(){var n=tm.m[sm],h='<div class="card"><h2>🧭 SEL 回顧</h2><p>輪到 <b>'+E(n)+'</b>（'+(sm+1)+' / '+tm.m.length+'）<br><span class="mu">其他人請轉頭，不要偷看。誠實就是最棒的！</span></p><p>現在的心情：</p><div class="row" style="grid-template-columns:repeat(4,1fr)">';
+["😀","🙂","😟","😠"].forEach(function(m){h+='<button class="'+(sr.mood==m?'on':'')+'" onclick="ss(\'mood\',\''+m+'\')">'+m+'</button>'});h+='</div>';
+SI.forEach(function(s){h+='<p>'+s[1]+'</p><div class="row3">';[1,2,3].forEach(function(v){h+='<button class="'+(sr[s[0]]==v?'on':'')+'" onclick="ss(\''+s[0]+'\','+v+')">'+"★★★".slice(0,v)+'</button>'});h+='</div>'});
+h+='<p>💌 <b>感謝卡</b>：我想謝謝（選一位隊友）</p><div class="row">'+tm.m.map(function(m,k){return k==sm?'':'<button class="'+(sr.to===k?'on':'')+'" onclick="ss(\'to\','+k+')">'+E(m)+'</button>'}).join("")+'</div><p>因為他／她…</p><div class="row3">'+BG.map(function(b){return'<button class="'+(sr.bg==b[0]?'on':'')+'" onclick="ss(\'bg\',\''+b[0]+'\')">'+b[1]+'<br><span style="font-size:.8rem">'+b[2]+'</span></button>'}).join("")+'</div>';
+V(hud()+h+'<button class="go" onclick="sn2()">下一位／完成 →</button></div>')}
+function ss(k,v){sr[k]=v;selw()}
+function sn2(){if(!sr.mood||!sr.listen||!sr.express||!sr.calm||!sr.coop||sr.to==null||!sr.bg){alert("每一題都要選喔（包含感謝卡）！");return}var n=tm.m[sm];ev(n,"mood","心情",sr.mood);SI.forEach(function(s){ev(n,"self",s[0],sr[s[0]])});ev(tm.m[sr.to],"badge",sr.bg,n);sm++;sr={};
+if(sm>=tm.m.length){done("SEL 回顧","每人完成自評與感謝卡","",tm.m.length*2,"sel");fin()}else selw()}
+/* ---- 場域限制卡（模擬真實場域） ---- */
+function ff(){if(fi>=FD.length){fend();return}var f=FD[fi],o=tm.m[(rt+fi)%tm.m.length],j0=fsc[fi];ev(o,"role","情境宣讀",1);ord=sh([0,1,2]);
+V(hud()+'<div class="card"><h2>🧩 場域限制卡（'+(fi+1)+' / '+FD.length+'）</h2><p>假設你們把方案搬到真實的光臘樹下，發現：</p><p class="fb"><b>'+f.q+'</b><br>👉 '+f.o[j0][0]+'</p><p class="mu">🗣️ 情境宣讀：'+E(o)+'。討論後，選出最適合的方案修正。</p>'+ord.map(function(j){return'<button onclick="fk('+j+')">'+E(f.o[j][1])+'</button>'}).join("")+'<div id="r"></div></div>')}
+function fk(j){var f=FD[fi],j0=fsc[fi];if(document.getElementById("r").innerHTML)return;var ok=j==j0,p=ok?3:1;st.pts+=p;fx.push(f.o[j][1]);ev(tm.m[(rt+fi)%tm.m.length],"quiz","field"+fi,ok?1:0);
+document.getElementById("r").innerHTML='<div class="fb">'+(ok?'✅ 最適合！🎯 +3':'🤔 這樣也可以，但最適合的是：'+E(f.o[j0][1])+'　🎯 +1')+'</div><button class="go" onclick="fi++;ff()">下一張 →</button>'}
+function fend(){done("場域限制卡與模型修正",fx.join("；"),"修正 "+fx.length+" 項",0,"field");var cr=L.filter(function(l){return l.k=="crisis"}).map(function(l){return E(l.t)}).join("、")||"（請依學習單填寫）";
+V(hud()+'<div class="card"><h2>📋 發表小抄</h2><h3>1️⃣ 我們遭遇了什麼危機？</h3><p>'+cr+'</p><h3>2️⃣ 我們怎麼分工與合作？</h3><p>合作星星：'+st.star+' 顆。雙人任務中，你們怎麼溝通？意見不同時怎麼解決？</p><h3>3️⃣ 從模擬到真實場域，我們做了什麼修正？</h3><ul>'+fx.map(function(x){return'<li>'+E(x)+'</li>'}).join("")+'</ul><button class="go" onclick="fin()">完成 →</button></div>')}
+/* ---- 遷移挑戰：每人先提名設計零件 ---- */
+function trs(c){tr=TR[c];tp=[];vote({title:tr.n,body:'<p>'+tr.x+'要用「設計＋合作＋模擬測試」解決！</p><p><b>每人秘密投給你認為最重要的 1 個設計零件：</b></p>',opts:tr.p.map(function(p){return p[0]}),cb:tpui,pk:null})}
+function tpui(){V(hud()+'<div class="card"><h2>'+tr.n+'</h2><p><b>① 設計：</b>根據大家的投票，討論後從 4 個零件中挑 <b>2 個</b>。</p>'+tr.p.map(function(p,j){return'<button id="tp'+j+'" onclick="tpk('+j+')">'+p[0]+'</button>'}).join("")+'<button class="go" onclick="tpg()">② 開始模擬測試 →</button></div>')}
+function tpk(j){var k=tp.indexOf(j);if(k>=0)tp.splice(k,1);else if(tp.length<2)tp.push(j);else{alert("只能選 2 個，先取消一個");return}for(var x=0;x<4;x++)document.getElementById("tp"+x).className=tp.indexOf(x)>=0?"on":""}
+function tpg(){if(tp.length<2){alert("請選 2 個設計零件");return}tc=0;tsc=4;tlg=[];trc()}
+function trc(){if(tc>=tr.c.length){tre();return}var c=tr.c[tc],cov=tp.map(function(j){return tr.p[j][1]}),h_=cov.indexOf(c.need)>=0;
+if(h_){tsc+=6;tlg.push("✅ "+c.x+" → 設計擋住了");V(hud()+'<div class="card"><h2>🧪 模擬測試 '+(tc+1)+' / '+tr.c.length+'</h2><p><b>'+c.x+'</b></p><p>✅ 你們的設計剛好擋住了這次危機！🎯 +6</p><button class="go" onclick="tc++;trc()">下一個測試 →</button></div>')}
+else{var o=sh([0,1,2]);V(hud()+'<div class="card"><h2>🧪 模擬測試 '+(tc+1)+' / '+tr.c.length+'</h2><p><b>'+c.x+'</b></p><p>⚠️ 設計出現漏洞！③ 修正：每人說一個補救方法，再選一個最好的。</p><div id="r">'+o.map(function(j){return'<button onclick="trf('+j+')">'+c.fix[j]+'</button>'}).join("")+'</div></div>')}}
+function trf(j){var ok=j==0;if(ok)tsc+=3;tlg.push((ok?"🔧 ":"❌ ")+tr.c[tc].x+" → "+tr.c[tc].fix[j]);document.getElementById("r").innerHTML='<p class="fb">'+(ok?"✅ 好的修正！🎯 +3":"這個方法效果不好，想想還有什麼更好的做法？")+'</p><button class="go" onclick="tc++;trc()">下一個測試 →</button></div>'}
+function tre(){done(tr.n,"設計："+tp.map(function(j){return tr.p[j][0]}).join("＋"),tlg.join("；"),tsc,"transfer");V(hud()+'<div class="card"><h2>遷移挑戰完成！</h2><p>設計：'+tp.map(function(j){return E(tr.p[j][0])}).join("＋")+'</p>'+tlg.map(function(x){return'<p class="fb">'+E(x)+'</p>'}).join("")+'<p>🎯 +'+tsc+'</p><p class="mu">想一想：這和獨角仙的方案哪裡一樣？哪裡不一樣？</p><button class="go" onclick="fin()">完成 →</button></div>')}
+/* ---- 個人生態提案 ---- */
+function declw(){var n=tm.m[sm];V(hud()+'<div class="card"><h2>📝 個人生態提案</h2><p>輪到 <b>'+E(n)+'</b>（'+(sm+1)+' / '+tm.m.length+'）。你的提案會給全班投票，寫清楚一點！</p><input id="d1" maxlength="20" placeholder="提案名稱（例如：安靜的小河守護隊）"><input id="d2" maxlength="40" placeholder="我想解決的問題"><input id="d3" maxlength="60" placeholder="我的設計（用哪些方法、誰負責什麼）"><input id="d4" maxlength="60" placeholder="我會怎麼模擬測試、怎麼修正"><button class="go" onclick="dnx()">下一位／完成 →</button></div>')}
+function dnx(){var a=[1,2,3,4].map(function(k){return document.getElementById("d"+k).value.trim()});if(a.some(function(x){return!x})){alert("四格都要寫喔！");return}var n=tm.m[sm],o={team:tm.n,author:n,title:a[0],prob:a[1],design:a[2],test:a[3],ts:Date.now()};ev(n,"decl","提案",JSON.stringify(a));G.props=(G.props||[]).filter(function(x){return x.author!=n});G.props.push({author:n,title:a[0],prob:a[1],design:a[2],test:a[3]});sv();sm++;
+if(sm>=tm.m.length){done("個人生態提案","每人完成","",tm.m.length*5,"decl");fin()}else declw()}
+/* ---- 生態提案票選（看老師投影的提案牆，輸入編號） ---- */
+function pvote(){pvi=0;pvw()}
+function pvw(){V(hud()+'<div class="card"><h2>🗳️ 生態提案票選</h2><p>輪到 <b>'+E(tm.m[pvi])+'</b> 投票（'+(pvi+1)+' / '+tm.m.length+'）</p><p>看老師投影的「提案牆」，選出你最<b>喜歡</b>的 1 個提案，輸入它的編號。每人一票，不能投自己組。得票最多的提案分數最高！</p><p class="mu">其他人請不要偷看。</p><input id="pv" maxlength="4" placeholder="例如 P03" style="text-transform:uppercase"><button class="go" onclick="pcast()">❤️ 投出這一票</button></div>')}
+function pcast(){var v=document.getElementById("pv").value.trim().toUpperCase();if(!/^P\d{1,3}$/.test(v)){alert("請輸入提案編號，例如 P03");return}var n=tm.m[pvi];G.votes=(G.votes||[]).filter(function(x){return x.v!=n});G.votes.push({v:n,to:v});sv();ev(n,"pvote",v,1);pvi++;
+if(pvi<tm.m.length)V('<div class="card"><h2>✅ 已投票</h2><p>請把平板傳給 <b>'+E(tm.m[pvi])+'</b></p><button class="go" onclick="pvw()">我是 '+E(tm.m[pvi])+'，開始投票</button></div>');else{done("生態提案票選","每人投 1 票","",tm.m.length*3,"vote");V(hud()+'<div class="card"><div class="big">🗳️</div><h2>投票完成！</h2><p>結果由老師統一公布。</p><p class="mu">請記得到主畫面產生「給老師的紀錄碼」。</p><button class="go" onclick="fin()">完成 →</button></div>')}}
+/* ---- 成績與紀錄碼 ---- */
+function lbv(){V('<h1>🏆 我們的成績</h1>'+(tm?'<div class="card"><h2>'+E(tm.n)+'</h2>'+meters()+'<div class="t">總分 '+score()+' 分</div><p class="mu">算法：（棲地＋食物＋安寧）×4 ＋ 族群 ×8 ＋ ⭐×5 ＋ 小遊戲分。</p></div>':'')+'<button onclick="back()">返回</button>')}
+function mkcode(){var mem={};tm.m.forEach(function(n){mem[n]={role:0,badge:{},self:{},mood:"",gh:0,gu:0,qz:[0,0]}});
+G.ev.forEach(function(e){var m=mem[e.m];if(!m)return;if(e.ty=="role")m.role++;else if(e.ty=="badge")m.badge[e.k]=(m.badge[e.k]||0)+1;else if(e.ty=="self")m.self[e.k]=e.v;else if(e.ty=="mood")m.mood=e.v;else if(e.ty=="game"){var q=String(e.v).split("/");m.gh+=+q[0]||0;m.gu+=+q[1]||0}else if(e.ty=="quiz"){m.qz[1]++;if(e.v==1)m.qz[0]++}});
+var o={v:1,t:tm.n,p:tm.plan,m:tm.m,sc:score(),st:{h:st.h,f:st.f,q:st.q,p:st.p,star:st.star,pts:st.pts},dn:Object.keys(dn),mem:mem,pr:G.props||[],vt:G.votes||[],lg:L.filter(function(l){return l.k=="crisis"||l.k=="transfer"||l.k=="field"}).map(function(l){return[l.t,String(l.c).slice(0,50)]}),ts:Date.now()};
+return"BTL1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function codev(){V('<h1>📮 給老師的紀錄碼</h1><div class="card"><p>這串文字是你們小隊的紀錄。請<b>整串複製</b>後交給老師（貼到老師指定的地方，或讓老師拍照）。</p><textarea id="cd" readonly rows="7">'+E(mkcode())+'</textarea><button class="go" onclick="cpy()">📋 複製紀錄碼</button><p class="mu">每節課結束、以及票選完成後，各產生一次最新的紀錄碼。</p></div><button onclick="hub()">返回</button>')}
+function cpy(){var t=document.getElementById("cd");t.focus();t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t.value).then(function(){alert("已複製！")}).catch(function(){alert("請長按文字框，全選後複製")});else alert(ok?"已複製！":"請長按文字框，全選後複製")}
+/* ---- 老師入口（密碼保護，只顯示這台裝置的小隊） ---- */
+var TSL=[["listen","👂聽"],["express","💬說"],["calm","🧘穩"],["coop","🤝合"]],TBG={listen:"👂傾聽",idea:"💡好點子",calm:"🧘冷靜",mediate:"🤝調解",cheer:"📣鼓勵"};
+function tgate(){V('<div class="card"><h2>👩‍🏫 老師入口</h2><p>請輸入密碼：</p><input id="pw" type="password" inputmode="numeric" maxlength="8"><button class="go" onclick="tpw()">進入</button><button onclick="hub()">返回</button></div>')}
+function tpw(){if(document.getElementById("pw").value==="5800")tview();else alert("密碼錯誤")}
+function agg(){var mem={};tm.m.forEach(function(n){mem[n]={role:0,badge:{},self:{},mood:"",gh:0,gu:0,qz:[0,0],bt:0}});
+G.ev.forEach(function(e){var m=mem[e.m];if(!m)return;if(e.ty=="role")m.role++;else if(e.ty=="badge"){m.badge[e.k]=(m.badge[e.k]||0)+1;m.bt++}else if(e.ty=="self")m.self[e.k]=e.v;else if(e.ty=="mood")m.mood=e.v;else if(e.ty=="game"){var q=String(e.v).split("/");m.gh+=+q[0]||0;m.gu+=+q[1]||0}else if(e.ty=="quiz"){m.qz[1]++;if(e.v==1)m.qz[0]++}});return mem}
+function tflags(m){var f=[],a=TSL.map(function(s){return m.self[s[0]]||0}).filter(function(x){return x}),av=a.length?a.reduce(function(x,y){return x+y},0)/a.length:0;if(m.mood&&!m.bt)f.push("⚠️ 沒有被同學感謝");if(m.mood=="😟"||m.mood=="😠")f.push("💛 留意心情");if(av&&av<=1.5)f.push("📉 自評偏低");if(m.gu>m.gh&&m.gu>0)f.push("🎯 誤點多於命中");return f}
+function tview(){var mem=agg(),O=G.obs||{},h='<h1>👩‍🏫 老師觀察頁</h1><p class="mu">此頁只顯示這台裝置上的小隊。孩子在遊戲中看不到這些內容。</p><div class="card"><b>'+E(tm.n)+'</b>（'+E(tm.plan)+'）｜總分 '+score()+'｜完成 '+Object.keys(dn).length+' 個環節<br><span class="mu">棲地 '+st.h+'・食物 '+st.f+'・安寧 '+st.q+'・族群 '+st.p+'・合作星星 '+st.star+'</span></div><h2>學生 SEL</h2><div class="tg">';
+tm.m.forEach(function(n,i){var m=mem[n],fl=tflags(m);h+='<div class="stu"><div class="nm">'+E(n)+' '+E(m.mood||"")+'</div><div>角色 <b>'+m.role+'</b> 次｜被感謝：'+(Object.keys(m.badge).map(function(k){return(TBG[k]||k)+m.badge[k]}).join(" ")||"—")+'</div>';
+TSL.forEach(function(s){var v=m.self[s[0]]||0;h+='<div class="mb"><span>'+s[1]+'</span><em><i style="width:'+v/3*100+'%"></i></em>'+(v||"-")+'</div>'});
+h+='<div>🎮 命中 '+m.gh+'／誤點 '+m.gu+'｜答題 '+m.qz[0]+'/'+m.qz[1]+'</div><div class="mu">老師觀察（點一下記一次）：</div>'+TSL.map(function(s){var c=O[n+"|"+s[0]]||0;return'<button onclick="tob('+i+',\''+s[0]+'\')">'+s[1]+(c?' '+c:'')+'</button>'}).join("")+(fl.length?'<div class="fl">'+fl.join("　")+'</div>':'')+'</div>'});
+h+='</div><h2>危機決策紀錄</h2><div class="card">'+(L.filter(function(l){return l.k=="crisis"||l.k=="transfer"||l.k=="field"}).map(function(l){return'<p class="fb"><b>'+E(l.t)+'</b><br>'+E(l.c)+'</p>'}).join("")||'<p class="mu">還沒有紀錄。</p>')+'</div><h2>個人生態提案</h2><div class="card">'+((G.props||[]).map(function(p){return'<p class="fb"><b>'+E(p.title)+'</b>（'+E(p.author)+'）<br>🎯 '+E(p.prob)+'<br>🛠️ '+E(p.design)+'<br>🧪 '+E(p.test)+'</p>'}).join("")||'<p class="mu">還沒有提案。</p>')+'</div>';
+h+='<h2>寄給自己</h2><div class="card"><textarea id="cd" readonly rows="8">'+E(trep(mem,O))+'</textarea><button class="go" onclick="cpy()">📋 複製報告</button><input id="em" type="email" placeholder="你的 Email"><button onclick="tml()">✉️ 開啟郵件草稿</button><p class="mu">若沒有跳出郵件程式，請改用「複製報告」再貼進信件。</p></div><button onclick="hub()">離開老師入口</button>';V(h)}
+function tob(i,k){G.obs=G.obs||{};var key=tm.m[i]+"|"+k;G.obs[key]=(G.obs[key]||0)+1;sv();tview()}
+function trep(mem,O){var r=["獨角仙危機大作戰｜"+tm.n+"（"+tm.plan+"）","總分 "+score()+"｜完成 "+Object.keys(dn).length+" 個環節",""];tm.m.forEach(function(n){var m=mem[n];r.push(n+"：角色"+m.role+"次｜被感謝"+m.bt+"｜自評 "+TSL.map(function(s){return s[1].slice(2)+(m.self[s[0]]||"-")}).join(" ")+"｜心情"+(m.mood||"-")+"｜命中"+m.gh+"/誤點"+m.gu+"｜老師觀察 "+TSL.map(function(s){return s[1].slice(2)+(O[n+"|"+s[0]]||0)}).join(" ")+(tflags(m).length?"｜"+tflags(m).join(" "):""))});
+r.push("","【決策】");L.filter(function(l){return l.k=="crisis"||l.k=="transfer"||l.k=="field"}).forEach(function(l){r.push(l.t+"："+String(l.c).slice(0,50))});r.push("","【提案】");(G.props||[]).forEach(function(p){r.push(p.author+"："+p.title+"｜"+p.prob)});return r.join("\n")}
+function tml(){var e=document.getElementById("em").value.trim();if(!e){alert("請先輸入你的 Email");return}var b=document.getElementById("cd").value;if(b.length>1800)b=b.slice(0,1800)+"\n…（過長已截斷，請改用複製報告）";location.href="mailto:"+encodeURIComponent(e)+"?subject="+encodeURIComponent("獨角仙危機大作戰報告："+tm.n)+"&body="+encodeURIComponent(b)}
+function back(){if(G)hub();else home()}
+G=load();if(G){bind();hub()}else home();
+</script>
+</body>
+</html>
